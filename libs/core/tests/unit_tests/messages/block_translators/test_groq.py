@@ -27,6 +27,22 @@ def test_extract_reasoning_from_additional_kwargs_exists() -> None:
     assert callable(_extract_reasoning_from_additional_kwargs)
 
 
+def test_extract_reasoning_ignores_empty_string() -> None:
+    """Empty reasoning_content strings must not produce a ReasoningContentBlock.
+
+    Regression test for https://github.com/langchain-ai/langchain/issues/36194:
+    providers like ChatTongyi append reasoning_content="" after reasoning ends,
+    which previously passed the `is not None` guard and created a spurious empty
+    ReasoningContentBlock in streamed output.
+    """
+    message = AIMessage(
+        content="Hello",
+        additional_kwargs={"reasoning_content": ""},
+    )
+    result = _extract_reasoning_from_additional_kwargs(message)
+    assert result is None, "Empty reasoning_content should be ignored"
+
+
 def test_groq_translate_content_basic() -> None:
     """Test basic groq content translation."""
     # Test with simple text message
